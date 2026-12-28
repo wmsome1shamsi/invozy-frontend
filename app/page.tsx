@@ -1,24 +1,5 @@
 import type { Metadata } from "next";
-import Image from "next/image";
-import {
-  ArrowRight,
-  BadgeCheck,
-  BarChart3,
-  Bot,
-  Check,
-  ChevronRight,
-  FileText,
-  HelpCircle,
-  LineChart,
-  Mail,
-  MessageSquareText,
-  PieChart,
-  ReceiptText,
-  ShieldCheck,
-  Sparkles,
-  TimerReset,
-  WalletCards,
-} from "lucide-react";
+import { ArrowRight, BarChart3, Check, ChevronDown, FileText, Link2, Mail, ReceiptText, Sparkles, WalletCards } from "lucide-react";
 import { MarketingShell } from "@/components/marketing/marketing-shell";
 import { ContactForm } from "@/components/marketing/contact-form";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -26,60 +7,74 @@ import { Button } from "@/components/ui/button";
 import { absoluteUrl, buildMetadata, siteName } from "@/lib/seo";
 
 export const metadata: Metadata = buildMetadata({
-  title: "SmartInvoice Software for Invoices & Reports",
-  description: "Create invoices, quotes, expenses, and reports in SmartInvoice. Start your organized billing workspace today.",
+  title: "InvoRights: invoices, quotes and payments for small businesses",
+  description: "Create invoices and quotes, take payments online, track expenses and see your income in one place. Start free with InvoRights.",
   path: "/",
 });
 
-const stats = [
-  ["Invoices", "Create, send, and track"],
-  ["Quotes", "Convert accepted work"],
-  ["Expenses", "Record spending clearly"],
-  ["Reports", "Understand cash flow"],
-] as const;
-
 const capabilities = [
-  { icon: FileText, title: "Professional invoices", body: "Create polished invoices with line items, taxes, discounts, due dates, notes, and PDF-ready formatting." },
-  { icon: ReceiptText, title: "Quotations that convert", body: "Send clear quotes, track acceptance, and move approved work into invoice workflows without duplicate typing." },
-  { icon: WalletCards, title: "Expense control", body: "Capture business spending, categorize records, and keep income and expenses visible from the same workspace." },
-  { icon: Bot, title: "AI-assisted drafting", body: "Turn plain work descriptions into invoice drafts, then review every number before saving or sending." },
-  { icon: BarChart3, title: "Financial reporting", body: "Monitor paid, unpaid, overdue, income, expense, and savings signals from responsive dashboard views." },
-  { icon: ShieldCheck, title: "Secure account access", body: "Login-protected customer panels keep personal settings, business details, and documents separated by account." },
+  { icon: FileText, title: "Invoices that look the part", body: "Line items, tax, due dates and notes laid out on a clean page. Download a PDF or share a link." },
+  { icon: ReceiptText, title: "Quotes that become invoices", body: "Send a quote, and when the client says yes, turn it into an invoice without retyping a thing." },
+  { icon: Link2, title: "Get paid online", body: "Add a payment link to any invoice. When the client pays, the invoice is marked paid for you." },
+  { icon: Sparkles, title: "Draft with AI", body: "Describe the job in a sentence. InvoRights fills in the client, items and prices for you to review." },
+  { icon: WalletCards, title: "Expenses alongside income", body: "Log what you spend as it happens, so profit isn't a guess at the end of the month." },
+  { icon: BarChart3, title: "Reports you can read", body: "Income, expenses and savings by month, without building a spreadsheet." },
 ] as const;
 
-const workflow = [
-  { step: "01", title: "Sign up or log in", body: "Start with a customer account so invoices, quotes, expenses, and settings stay connected to your workspace." },
-  { step: "02", title: "Create documents", body: "Add client details, services, taxes, payment notes, and business branding from a clean document builder." },
-  { step: "03", title: "Track the result", body: "Follow document status, business income, spending, and subscription usage from the side user panel." },
+const steps = [
+  { title: "Create your account", body: "Sign up free and add your business details once. They appear on every document." },
+  { title: "Send an invoice or quote", body: "Start from scratch or an AI draft, check the numbers, and send it to your client." },
+  { title: "Get paid and see where you stand", body: "Clients pay through the link, and your income and reports update on their own." },
 ] as const;
 
 const faqs = [
-  { question: "Can I use InvoRights from the customer panel?", answer: "Yes. After login, the customer panel includes dashboard, invoices, quotations, expenses, financial reports, subscription, and settings routes." },
-  { question: "Do I need an account to get started?", answer: "The landing page sends new users to signup and returning users to login, so saved business data stays tied to a secure workspace." },
-  { question: "Is the page responsive on mobile?", answer: "Yes. The hero, navigation, feature cards, pricing preview, and FAQ sections stack vertically on small screens and expand on desktop." },
-  { question: "Where do the main buttons go?", answer: "Get Started routes to /signup, Login routes to /login, and Open Workspace routes to /app/dashboard for authenticated customers." },
+  { question: "Is there a free plan?", answer: "Yes. The free plan includes 5 invoices, 2 AI drafts, unlimited quotations and 10 expenses a month, with PDF export and tax support. No card needed." },
+  { question: "What does the paid plan add?", answer: "Unlimited invoices, AI drafts and expenses, online payment links, the income dashboard and financial reports with charts. It's $15 a month." },
+  { question: "Can my clients pay online?", answer: "On the paid plan, every invoice can have a payment link. Your client pays by card through a secure checkout, and the invoice is marked paid automatically." },
+  { question: "Can I add my team?", answer: "Yes. Invite teammates by email and choose what each person can see and do, such as creating invoices or viewing reports." },
+  { question: "Can I cancel any time?", answer: "Yes. You can cancel from the subscription page in your account whenever you like." },
 ] as const;
 
-const contactMethods = [
-  { icon: Mail, title: "Email support", body: "Send product questions, billing issues, or onboarding requests.", value: "support@invorights.com" },
-  { icon: MessageSquareText, title: "Customer help", body: "Get guidance for invoices, quotes, expenses, and workspace setup.", value: "Reply within 24 hours" },
-  { icon: TimerReset, title: "Response window", body: "Priority issues are reviewed first during business hours.", value: "Mon-Fri support" },
-] as const;
+const bars = [["Jan", 55, 23], ["Feb", 73, 32], ["Mar", 64, 27], ["Apr", 91, 36], ["May", 82, 32], ["Jun", 100, 40]] as const;
 
-const reportHighlights = [
-  { label: "Paid invoice income", value: "$18.4k", change: "+22%", tone: "text-success" },
-  { label: "Business expenses", value: "$4.2k", change: "-8%", tone: "text-accent" },
-  { label: "Net savings", value: "$14.2k", change: "+31%", tone: "text-primary" },
-] as const;
-
-const graphBars = [
-  ["Jan", 55, 23],
-  ["Feb", 73, 32],
-  ["Mar", 64, 27],
-  ["Apr", 91, 36],
-  ["May", 82, 32],
-  ["Jun", 100, 40],
-] as const;
+function InvoicePreview() {
+  return (
+    <div className="group/hero relative mx-auto w-full max-w-[520px]">
+      <div className="hover-tilt rounded-xl border border-border bg-card p-6 shadow-pop sm:p-8 sm:pt-12">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <p className="text-lg font-semibold text-foreground">Northwind Studio</p>
+            <p className="mt-0.5 text-xs text-muted-foreground">hello@northwind.studio</p>
+          </div>
+          <div className="text-right">
+            <p className="text-xs text-muted-foreground">Invoice</p>
+            <p className="tabular text-sm font-semibold text-foreground">INV-1024</p>
+          </div>
+        </div>
+        <div className="mt-6 grid grid-cols-2 gap-4 border-y border-border py-4 text-xs">
+          <div><p className="text-muted-foreground">Billed to</p><p className="mt-1 font-medium text-foreground">Acme Corporation</p></div>
+          <div className="text-right"><p className="text-muted-foreground">Due</p><p className="tabular mt-1 font-medium text-foreground">Jan 14, 2027</p></div>
+        </div>
+        <div className="tabular mt-4 grid gap-2.5 text-sm">
+          {[["Brand identity", "$1,800.00"], ["Website design, 3 pages", "$450.00"], ["Revisions", "$150.00"]].map(([item, amount]) => (
+            <div key={item} className="-mx-2 flex justify-between gap-4 rounded-md px-2 py-0.5 transition-colors duration-200 hover:bg-muted"><span className="text-muted-foreground">{item}</span><span className="text-foreground">{amount}</span></div>
+          ))}
+        </div>
+        <div className="tabular mt-4 flex items-baseline justify-between border-t border-border pt-4">
+          <span className="text-sm text-muted-foreground">Total</span>
+          <span className="text-2xl font-semibold text-foreground">$2,400.00</span>
+        </div>
+      </div>
+      <div className="mt-3 flex items-center gap-3 rounded-xl border border-border bg-card px-4 py-3 shadow-pop transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:absolute sm:-right-6 sm:-top-8 sm:mt-0 sm:group-hover/hero:-translate-y-1.5 sm:group-hover/hero:translate-x-1.5 motion-reduce:transform-none">
+        <span className="grid size-8 place-items-center rounded-full bg-success/12 text-success"><Check className="size-4" /></span>
+        <div>
+          <p className="text-sm font-medium text-foreground">Paid online</p>
+          <p className="text-xs text-muted-foreground">Acme Corporation · just now</p>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function Home() {
   const softwareJson = {
@@ -89,348 +84,179 @@ export default function Home() {
     applicationCategory: "BusinessApplication",
     operatingSystem: "Web",
     url: absoluteUrl("/"),
-    description: "Invoice, quotation, expense, and financial reporting software for modern businesses.",
-    offers: {
-      "@type": "Offer",
-      price: "0",
-      priceCurrency: "USD",
-    },
+    description: "Invoice, quotation, expense, and financial reporting software for small businesses.",
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
   };
-
   const faqJson = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    mainEntity: faqs.map((faq) => ({
-      "@type": "Question",
-      name: faq.question,
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: faq.answer,
-      },
-    })),
+    mainEntity: faqs.map((faq) => ({ "@type": "Question", name: faq.question, acceptedAnswer: { "@type": "Answer", text: faq.answer } })),
   };
 
   return (
     <MarketingShell>
       <JsonLd value={softwareJson} />
       <JsonLd value={faqJson} />
-      <section className="border-b border-border bg-card">
-        <div className="mx-auto grid min-h-[calc(100vh-4rem)] max-w-7xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[1fr_0.9fr] lg:items-center lg:px-8">
+
+      <section className="border-b border-border">
+        <div className="mx-auto grid max-w-7xl gap-14 px-4 pb-20 pt-14 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:items-center lg:px-8 lg:pb-28 lg:pt-20">
           <div className="min-w-0">
-            <div className="group inline-flex max-w-full items-center gap-2 rounded-full border border-border bg-background px-3 py-1 text-sm font-medium text-muted-foreground transition duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-sm">
-              <BadgeCheck className="h-4 w-4 shrink-0 text-primary transition duration-200 group-hover:scale-110 group-hover:rotate-6" />
-              <span className="truncate">Professional invoicing workspace for modern businesses</span>
+            <h1 className="max-w-xl text-4xl font-semibold leading-[1.08] text-foreground sm:text-5xl lg:text-[56px]">Send the invoice. Get paid. Know where you stand.</h1>
+            <p className="mt-6 max-w-lg text-lg leading-8 text-muted-foreground">InvoRights handles invoices, quotes, online payments and expenses for small businesses, and shows you what you actually earned.</p>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <Button asChild href="/signup" size="lg">Start free <ArrowRight /></Button>
+              <Button asChild href="/pricing" size="lg" variant="secondary">See pricing</Button>
             </div>
-            <h1 className="mt-6 max-w-3xl text-4xl font-semibold leading-tight tracking-tight text-foreground sm:text-5xl lg:text-6xl">
-              Invoice, quote, and manage business finances from one calm workspace.
-            </h1>
-            <p className="mt-5 max-w-2xl text-base leading-8 text-muted-foreground sm:text-lg">
-              InvoRights gives customers a focused side panel for invoices, quotations, expenses, reports, billing, and profile settings. Start quickly, keep records organized, and move from document creation to payment tracking with less friction.
-            </p>
-            <div className="mt-8 grid gap-3 sm:flex sm:flex-wrap">
-              <Button asChild href="/signup" size="lg" className="group w-full sm:w-auto">
-                Get Started <ArrowRight className="h-4 w-4 transition duration-200 group-hover:translate-x-0.5" />
-              </Button>
-              <Button asChild href="/login" variant="secondary" size="lg" className="w-full sm:w-auto">
-                Login
-              </Button>
-              <Button asChild href="/app/dashboard" variant="outline" size="lg" className="w-full sm:w-auto">
-                Open Workspace
-              </Button>
-            </div>
-            <div className="mt-8 grid gap-3 sm:grid-cols-3">
-              {["PDF-ready documents", "AI draft support", "Responsive customer panel"].map((item) => (
-                <div key={item} className="group flex items-center gap-2 text-sm font-medium text-muted-foreground transition duration-200 hover:text-foreground">
-                  <Check className="h-4 w-4 shrink-0 text-primary transition duration-200 group-hover:scale-110" />
-                  <span>{item}</span>
-                </div>
-              ))}
-            </div>
+            <p className="mt-4 text-sm text-muted-foreground">Free plan, no card needed.</p>
           </div>
-
-          <div className="min-w-0">
-            <div className="group overflow-hidden rounded-lg border border-border bg-background shadow-sm transition duration-300 hover:-translate-y-1 hover:border-primary/35 hover:shadow-xl">
-              <div className="flex items-center justify-between border-b border-border bg-card px-4 py-3">
-                <div className="flex items-center gap-3">
-                  <Image src="/brand/invorights-logo.png" alt="InvoRights" width={148} height={32} className="h-8 w-auto object-contain transition duration-300 group-hover:scale-105 dark:hidden" priority />
-                  <Image src="/brand/invorights-logo-dark.png" alt="InvoRights" width={148} height={32} className="hidden h-8 w-auto object-contain transition duration-300 group-hover:scale-105 dark:block" priority />
-                  <span className="hidden text-sm font-medium text-muted-foreground sm:inline">Customer workspace</span>
-                </div>
-                <span className="rounded-md bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">Live panel</span>
-              </div>
-              <div className="p-4 sm:p-5">
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <div className="rounded-lg border border-border bg-card p-4 transition duration-200 hover:-translate-y-0.5 hover:border-primary/30">
-                    <p className="text-sm text-muted-foreground">Total income</p>
-                    <p className="mt-2 text-3xl font-semibold text-foreground">$24,680</p>
-                    <p className="mt-2 text-sm text-success">+18% this month</p>
-                  </div>
-                  <div className="rounded-lg border border-border bg-card p-4 transition duration-200 hover:-translate-y-0.5 hover:border-primary/30">
-                    <p className="text-sm text-muted-foreground">Pending invoices</p>
-                    <p className="mt-2 text-3xl font-semibold text-foreground">$6,420</p>
-                    <p className="mt-2 text-sm text-warning">4 awaiting payment</p>
-                  </div>
-                </div>
-                <div className="mt-4 rounded-lg border border-border bg-card">
-                  {[
-                    ["INV-1024", "Brand identity", "$2,400", "Paid"],
-                    ["QUO-318", "Website refresh", "$5,800", "Accepted"],
-                    ["EXP-088", "Software tools", "$340", "Recorded"],
-                  ].map(([code, title, amount, status]) => (
-                    <div key={code} className="grid gap-2 border-b border-border px-4 py-3 text-sm transition duration-200 last:border-b-0 hover:bg-muted/45 sm:grid-cols-[90px_1fr_auto_auto] sm:items-center">
-                      <span className="font-medium text-foreground">{code}</span>
-                      <span className="text-muted-foreground">{title}</span>
-                      <span className="font-medium text-foreground">{amount}</span>
-                      <span className="w-fit rounded-md bg-muted px-2 py-1 text-xs font-medium text-muted-foreground">{status}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
+          <InvoicePreview />
         </div>
       </section>
 
-      <section className="bg-background">
-        <div className="mx-auto grid max-w-7xl gap-3 px-4 py-8 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8">
-          {stats.map(([title, body]) => (
-            <div key={title} className="rounded-lg border border-border bg-card p-5 transition duration-200 hover:-translate-y-1 hover:border-primary/35 hover:shadow-md">
-              <p className="text-lg font-semibold text-foreground">{title}</p>
-              <p className="mt-1 text-sm text-muted-foreground">{body}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section id="reports-preview" className="border-y border-border bg-card">
-        <div className="mx-auto grid max-w-7xl gap-8 px-4 py-14 sm:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:px-8">
-          <div>
-            <p className="text-sm font-semibold uppercase text-primary">Paid plan reporting</p>
-            <h2 className="mt-3 text-3xl font-semibold tracking-tight text-foreground">Turn paid invoices into clear income graphs.</h2>
-            <p className="mt-3 max-w-2xl text-sm leading-6 text-muted-foreground">
-              Once a subscription is active, InvoRights unlocks professional income and financial report charts powered by backend finance data. Owners can see paid invoice income, expenses, savings, and payment movement without building spreadsheets.
-            </p>
-            <div className="mt-6 grid gap-3 sm:grid-cols-3">
-              {reportHighlights.map((item) => (
-                <div key={item.label} className="rounded-lg border border-border bg-background p-4">
-                  <p className="text-xs font-medium uppercase text-muted-foreground">{item.label}</p>
-                  <p className="mt-2 text-2xl font-semibold text-foreground">{item.value}</p>
-                  <p className={`mt-1 text-sm font-medium ${item.tone}`}>{item.change}</p>
-                </div>
-              ))}
-            </div>
-            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-              <Button asChild href="/signup" className="group w-full sm:w-auto">
-                Start Free <ArrowRight className="h-4 w-4 transition duration-200 group-hover:translate-x-0.5" />
-              </Button>
-              <Button asChild href="/pricing" variant="secondary" className="w-full sm:w-auto">
-                View Pro Features
-              </Button>
-            </div>
+      <section id="features" className="scroll-mt-20">
+        <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+          <div className="max-w-xl">
+            <h2 className="text-3xl font-semibold text-foreground">Everything between &ldquo;job done&rdquo; and &ldquo;money in&rdquo;</h2>
+            <p className="mt-3 text-base leading-7 text-muted-foreground">The paperwork side of running a business, in one place instead of five.</p>
           </div>
-
-          <div className="overflow-hidden rounded-lg border border-border bg-background shadow-sm">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-card px-4 py-3">
-              <div>
-                <p className="text-sm font-semibold text-foreground">Income Overview</p>
-                <p className="text-xs text-muted-foreground">Paid invoices, expenses, and savings</p>
-              </div>
-              <span className="rounded-md bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">Pro reports</span>
-            </div>
-            <div className="grid gap-5 p-4 sm:p-5">
-              <div className="grid gap-3 sm:grid-cols-[1fr_180px]">
-                <div className="rounded-lg border border-border bg-card p-4">
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-2 text-sm font-medium text-foreground">
-                      <LineChart className="h-4 w-4 text-primary" />
-                      Monthly performance
-                    </div>
-                    <div className="flex items-center gap-3 text-xs text-muted-foreground">
-                      <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-success" />Income</span>
-                      <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-accent" />Expenses</span>
-                    </div>
-                  </div>
-                  <div className="mt-5 flex h-56 items-end gap-3 border-b border-border px-2 pb-3">
-                    {graphBars.map(([month, incomeHeight, expenseHeight], index) => (
-                      <div key={month} className="flex min-w-0 flex-1 flex-col items-center gap-2">
-                        <div className="flex h-44 items-end gap-1.5">
-                          <span className="animate-graph-rise w-4 rounded-t-md bg-success" style={{ height: `${incomeHeight}%`, animationDelay: `${index * 90}ms` }} />
-                          <span className="animate-graph-rise w-4 rounded-t-md bg-accent" style={{ height: `${expenseHeight}%`, animationDelay: `${index * 90 + 80}ms` }} />
-                        </div>
-                        <span className="text-xs text-muted-foreground">{month}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-                <div className="rounded-lg border border-border bg-card p-4">
-                  <div className="flex items-center gap-2 text-sm font-medium text-foreground">
-                    <PieChart className="h-4 w-4 text-primary" />
-                    Breakdown
-                  </div>
-                  <div className="mx-auto mt-6 grid h-32 w-32 place-items-center rounded-full border-[18px] border-success bg-background">
-                    <div className="grid h-20 w-20 place-items-center rounded-full border-[14px] border-primary text-center">
-                      <span className="text-xs font-semibold text-foreground">77% retained</span>
-                    </div>
-                  </div>
-                  <div className="mt-6 grid gap-2 text-sm">
-                    <div className="flex justify-between"><span className="text-muted-foreground">Income</span><span className="font-medium">$18.4k</span></div>
-                    <div className="flex justify-between"><span className="text-muted-foreground">Expenses</span><span className="font-medium">$4.2k</span></div>
-                    <div className="flex justify-between"><span className="text-muted-foreground">Savings</span><span className="font-medium">$14.2k</span></div>
-                  </div>
-                </div>
-              </div>
-              <div className="grid gap-3 rounded-lg border border-border bg-muted/35 p-4 sm:grid-cols-3">
-                {["Active subscription required", "Webhook-paid invoices included", "Dashboard income updates"].map((item) => (
-                  <div key={item} className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
-                    <Check className="h-4 w-4 text-success" />
-                    <span>{item}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section id="features" className="border-y border-border bg-card">
-        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-          <div className="max-w-2xl">
-            <p className="text-sm font-semibold uppercase text-primary">Features</p>
-            <h2 className="mt-3 text-3xl font-semibold tracking-tight text-foreground">Everything the customer panel needs.</h2>
-            <p className="mt-3 text-sm leading-6 text-muted-foreground">Built for daily business document work, not just a single invoice screen.</p>
-          </div>
-          <div className="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          <div className="mt-12 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
             {capabilities.map((item) => (
-              <article key={item.title} className="group rounded-lg border border-border bg-background p-5 transition duration-200 hover:-translate-y-1 hover:border-primary/35 hover:shadow-md">
-                <item.icon className="h-5 w-5 text-primary transition duration-200 group-hover:scale-110 group-hover:-rotate-3" />
+              <article key={item.title} className="group">
+                <span className="icon-tile grid size-10 place-items-center rounded-lg border border-border bg-card text-primary"><item.icon className="size-5" /></span>
                 <h3 className="mt-4 text-base font-semibold text-foreground">{item.title}</h3>
-                <p className="mt-2 text-sm leading-6 text-muted-foreground">{item.body}</p>
+                <p className="mt-1.5 text-sm leading-6 text-muted-foreground">{item.body}</p>
               </article>
             ))}
           </div>
         </div>
       </section>
 
-      <section id="workflow" className="bg-background">
-        <div className="mx-auto grid max-w-7xl gap-8 px-4 py-14 sm:px-6 lg:grid-cols-[0.85fr_1fr] lg:px-8">
+      <section id="reports-preview" className="scroll-mt-20 border-y border-border bg-card">
+        <div className="mx-auto grid max-w-7xl gap-12 px-4 py-20 sm:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:px-8">
           <div>
-            <p className="text-sm font-semibold uppercase text-primary">Workflow</p>
-            <h2 className="mt-3 text-3xl font-semibold tracking-tight text-foreground">From signup to paid invoice in a clear path.</h2>
-            <p className="mt-3 text-sm leading-6 text-muted-foreground">The homepage routes people into the right place: signup for new users, login for existing users, and the dashboard for authenticated customer work.</p>
+            <h2 className="text-3xl font-semibold text-foreground">See what you earned, not just what you billed</h2>
+            <p className="mt-3 max-w-lg text-base leading-7 text-muted-foreground">Paid invoices and logged expenses come together in monthly reports, so you can see income, spending and what you kept.</p>
+            <ul className="mt-6 grid gap-3 text-sm text-foreground">
+              {["Income from paid invoices, updated as clients pay", "Expenses by month next to income", "Net savings and how much of your income you kept"].map((item) => (
+                <li key={item} className="flex gap-2.5"><Check className="mt-0.5 size-4 shrink-0 text-primary" />{item}</li>
+              ))}
+            </ul>
+            <p className="mt-6 text-sm text-muted-foreground">Reports are included in the paid plan.</p>
           </div>
-          <div className="grid gap-4">
-            {workflow.map((item) => (
-              <article key={item.step} className="group grid gap-4 rounded-lg border border-border bg-card p-5 transition duration-200 hover:-translate-y-1 hover:border-primary/35 hover:shadow-md sm:grid-cols-[64px_1fr]">
-                <div className="grid h-12 w-12 place-items-center rounded-lg bg-primary/10 text-sm font-semibold text-primary transition duration-200 group-hover:scale-105 group-hover:bg-primary group-hover:text-primary-foreground">{item.step}</div>
-                <div>
-                  <h3 className="text-base font-semibold text-foreground">{item.title}</h3>
-                  <p className="mt-2 text-sm leading-6 text-muted-foreground">{item.body}</p>
+          <div className="rounded-xl border border-border bg-background p-5 sm:p-6">
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div>
+                <p className="text-sm text-muted-foreground">Net savings, last 6 months</p>
+                <p className="tabular mt-1 text-3xl font-semibold text-foreground">$14,200</p>
+              </div>
+              <div className="flex gap-4 text-xs text-muted-foreground">
+                <span className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-primary" />Income</span>
+                <span className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-accent" />Expenses</span>
+              </div>
+            </div>
+            <div className="mt-6 flex h-52 items-end gap-3 border-b border-border pb-3 sm:gap-5" aria-hidden="true">
+              {bars.map(([month, income, expense], index) => (
+                <div key={month} className="flex min-w-0 flex-1 flex-col items-center gap-2">
+                  <div className="flex h-44 w-full items-end justify-center gap-1">
+                    <span className="animate-graph-rise w-full max-w-4 rounded-t bg-primary" style={{ height: `${income}%`, animationDelay: `${index * 70}ms` }} />
+                    <span className="animate-graph-rise w-full max-w-4 rounded-t bg-accent/80" style={{ height: `${expense}%`, animationDelay: `${index * 70 + 60}ms` }} />
+                  </div>
+                  <span className="text-xs text-muted-foreground">{month}</span>
                 </div>
-              </article>
-            ))}
+              ))}
+            </div>
+            <div className="tabular mt-4 grid grid-cols-3 gap-4 text-sm">
+              <div><p className="text-muted-foreground">Income</p><p className="mt-0.5 font-medium text-foreground">$18,400</p></div>
+              <div><p className="text-muted-foreground">Expenses</p><p className="mt-0.5 font-medium text-foreground">$4,200</p></div>
+              <div><p className="text-muted-foreground">Kept</p><p className="mt-0.5 font-medium text-foreground">77%</p></div>
+            </div>
           </div>
         </div>
       </section>
 
-      <section id="pricing" className="border-y border-border bg-card">
-        <div className="mx-auto grid max-w-7xl gap-6 px-4 py-14 sm:px-6 lg:grid-cols-[1fr_1fr] lg:px-8">
+      <section id="workflow" className="scroll-mt-20">
+        <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+          <h2 className="max-w-xl text-3xl font-semibold text-foreground">Up and running in an afternoon</h2>
+          <ol className="mt-12 grid gap-10 md:grid-cols-3">
+            {steps.map((step, index) => (
+              <li key={step.title} className="group relative border-t border-border pt-6 before:absolute before:-top-px before:left-0 before:h-0.5 before:w-0 before:bg-primary before:transition-[width] before:duration-500 before:ease-[cubic-bezier(0.22,1,0.36,1)] hover:before:w-full">
+                <span className="tabular text-sm font-medium text-primary">Step {index + 1}</span>
+                <h3 className="mt-2 text-base font-semibold text-foreground">{step.title}</h3>
+                <p className="mt-1.5 text-sm leading-6 text-muted-foreground">{step.body}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section id="pricing" className="scroll-mt-20 border-y border-border bg-card">
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-20 sm:px-6 lg:grid-cols-[0.8fr_1.2fr] lg:items-center lg:px-8">
           <div>
-            <p className="text-sm font-semibold uppercase text-primary">Pricing</p>
-            <h2 className="mt-3 text-3xl font-semibold tracking-tight text-foreground">Start free, upgrade when your workflow grows.</h2>
-            <p className="mt-3 text-sm leading-6 text-muted-foreground">Give new customers a simple entry point while keeping the route to paid plans visible.</p>
-            <Button asChild href="/pricing" className="group mt-6">
-              View Pricing <ChevronRight className="h-4 w-4 transition duration-200 group-hover:translate-x-0.5" />
-            </Button>
+            <h2 className="text-3xl font-semibold text-foreground">Start free. Upgrade when it pays for itself.</h2>
+            <p className="mt-3 max-w-md text-base leading-7 text-muted-foreground">One paid plan, billed monthly. Cancel any time.</p>
+            <Button asChild href="/pricing" variant="secondary" className="mt-6">Compare plans</Button>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
-            <article className="rounded-lg border border-border bg-background p-5 transition duration-200 hover:-translate-y-1 hover:border-primary/35 hover:shadow-md">
-              <p className="text-sm font-medium text-muted-foreground">Free</p>
-              <h3 className="mt-2 text-3xl font-semibold text-foreground">$0</h3>
-              <p className="mt-3 text-sm leading-6 text-muted-foreground">Create invoices and explore the customer workspace basics.</p>
+            <article className="hover-lift rounded-xl border border-border bg-background p-6">
+              <p className="text-sm font-medium text-foreground">Free</p>
+              <p className="tabular mt-3 text-4xl font-semibold text-foreground">$0</p>
+              <ul className="mt-5 grid gap-2.5 text-sm text-muted-foreground">
+                {["5 invoices", "Unlimited quotations", "10 expenses a month", "PDF export and tax"].map((item) => <li key={item} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-muted-foreground" />{item}</li>)}
+              </ul>
+              <Button asChild href="/signup" variant="secondary" className="mt-6 w-full">Start free</Button>
             </article>
-            <article className="rounded-lg border border-primary bg-background p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-lg">
+            <article className="hover-lift rounded-xl border-2 border-primary bg-background p-6">
               <p className="text-sm font-medium text-primary">Paid</p>
-              <h3 className="mt-2 text-3xl font-semibold text-foreground">$15<span className="text-base font-normal text-muted-foreground">/month</span></h3>
-              <p className="mt-3 text-sm leading-6 text-muted-foreground">Unlock higher limits, saved workflows, and stronger business controls.</p>
+              <p className="tabular mt-3 text-4xl font-semibold text-foreground">$15<span className="text-base font-normal text-muted-foreground"> / month</span></p>
+              <ul className="mt-5 grid gap-2.5 text-sm text-foreground">
+                {["Unlimited invoices and AI drafts", "Online payment links", "Income dashboard", "Financial reports"].map((item) => <li key={item} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-primary" />{item}</li>)}
+              </ul>
+              <Button asChild href="/signup" className="mt-6 w-full">Get started</Button>
             </article>
           </div>
         </div>
       </section>
 
-      <section id="contact" className="bg-background">
-        <div className="mx-auto grid max-w-7xl gap-8 px-4 py-14 sm:px-6 lg:grid-cols-[0.85fr_1fr] lg:px-8">
+      <section id="faqs" className="scroll-mt-20">
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-20 sm:px-6 lg:grid-cols-[0.8fr_1.2fr] lg:px-8">
           <div>
-            <p className="text-sm font-semibold uppercase text-primary">Contact us</p>
-            <h2 className="mt-3 text-3xl font-semibold tracking-tight text-foreground">Need help setting up your workspace?</h2>
-            <p className="mt-3 text-sm leading-6 text-muted-foreground">
-              Reach out for billing, onboarding, product questions, or help choosing the right workflow for invoices, quotations, and expenses.
-            </p>
-            <div className="mt-6 grid gap-3">
-              {contactMethods.map((item) => (
-                <article key={item.title} className="group rounded-lg border border-border bg-card p-5 transition duration-200 hover:-translate-y-1 hover:border-primary/35 hover:shadow-md">
-                  <div className="flex items-start gap-4">
-                    <div className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary transition duration-200 group-hover:bg-primary group-hover:text-primary-foreground">
-                      <item.icon className="h-5 w-5 transition duration-200 group-hover:scale-110" />
-                    </div>
-                    <div className="min-w-0">
-                      <h3 className="text-base font-semibold text-foreground">{item.title}</h3>
-                      <p className="mt-1 text-sm leading-6 text-muted-foreground">{item.body}</p>
-                      <p className="mt-2 break-words text-sm font-semibold text-primary">{item.value}</p>
-                    </div>
-                  </div>
-                </article>
-              ))}
-            </div>
+            <h2 className="text-3xl font-semibold text-foreground">Questions</h2>
+            <p className="mt-3 text-base leading-7 text-muted-foreground">Something else? <a href="#contact" className="font-medium text-primary hover:underline">Send us a message</a>.</p>
           </div>
-
-          <div className="rounded-lg border border-border bg-card p-5 shadow-sm">
-            <div className="border-b border-border pb-5">
-              <h3 className="text-xl font-semibold text-foreground">Send a message</h3>
-              <p className="mt-2 text-sm leading-6 text-muted-foreground">Tell us what you need and the team will follow up with the right next step.</p>
-            </div>
-            <ContactForm />
-          </div>
-        </div>
-      </section>
-
-      <section id="faqs" className="bg-background">
-        <div className="mx-auto grid max-w-7xl gap-8 px-4 py-14 sm:px-6 lg:grid-cols-[0.8fr_1fr] lg:px-8">
-          <div>
-            <div className="group inline-flex h-11 w-11 items-center justify-center rounded-lg border border-border bg-card text-primary transition duration-200 hover:-translate-y-0.5 hover:border-primary/35 hover:bg-primary hover:text-primary-foreground">
-              <HelpCircle className="h-5 w-5 transition duration-200 group-hover:scale-110 group-hover:rotate-6" />
-            </div>
-            <h2 className="mt-4 text-3xl font-semibold tracking-tight text-foreground">Frequently asked questions</h2>
-            <p className="mt-3 text-sm leading-6 text-muted-foreground">Quick answers about routing, account access, and the customer landing flow.</p>
-          </div>
-          <div className="grid gap-3">
+          <div className="divide-y divide-border border-y border-border">
             {faqs.map((item) => (
-              <details key={item.question} className="group rounded-lg border border-border bg-card p-5 transition duration-200 hover:border-primary/35 hover:shadow-sm">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-base font-semibold text-foreground">
+              <details key={item.question} className="group py-5">
+                <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 text-base font-medium text-foreground transition-colors hover:text-primary [&::-webkit-details-marker]:hidden">
                   {item.question}
-                  <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground transition group-open:rotate-90" />
+                  <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform duration-300 group-open:rotate-180 group-hover:text-primary" />
                 </summary>
-                <p className="mt-3 text-sm leading-6 text-muted-foreground">{item.answer}</p>
+                <p className="mt-3 max-w-2xl text-sm leading-6 text-muted-foreground">{item.answer}</p>
               </details>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="border-t border-border bg-card">
-        <div className="mx-auto grid max-w-7xl gap-6 px-4 py-12 sm:px-6 lg:grid-cols-[1fr_auto] lg:items-center lg:px-8">
+      <section id="contact" className="scroll-mt-20 border-t border-border bg-card">
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-20 sm:px-6 lg:grid-cols-[0.8fr_1.2fr] lg:px-8">
           <div>
-            <p className="text-sm font-semibold uppercase text-primary">Ready to begin</p>
-            <h2 className="mt-3 text-3xl font-semibold tracking-tight text-foreground">Create your InvoRights workspace today.</h2>
-            <p className="mt-3 text-sm leading-6 text-muted-foreground">Signup takes new users into account creation. Login brings existing customers back to their panel.</p>
+            <h2 className="text-3xl font-semibold text-foreground">Talk to us</h2>
+            <p className="mt-3 max-w-md text-base leading-7 text-muted-foreground">Questions about billing, setup or whether InvoRights fits how you work. We reply within one business day.</p>
+            <a href="mailto:support@invorights.com" className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-foreground hover:text-primary"><Mail className="size-4 text-muted-foreground" />support@invorights.com</a>
           </div>
-          <div className="grid gap-3 sm:flex sm:flex-wrap lg:justify-end">
-            <Button asChild href="/signup" size="lg" className="group w-full sm:w-auto">
-              Get Started <Sparkles className="h-4 w-4 transition duration-200 group-hover:scale-110 group-hover:rotate-6" />
-            </Button>
-            <Button asChild href="/login" variant="secondary" size="lg" className="w-full sm:w-auto">
-              Login
-            </Button>
+          <div className="rounded-xl border border-border bg-background p-6">
+            <ContactForm />
           </div>
+        </div>
+      </section>
+
+      <section className="bg-sidebar text-sidebar-foreground">
+        <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-16 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
+          <div>
+            <h2 className="text-3xl font-semibold text-white">Send your next invoice with InvoRights</h2>
+            <p className="mt-2 text-base text-sidebar-muted">Free to start. Takes a couple of minutes.</p>
+          </div>
+          <Button asChild href="/signup" size="lg" className="bg-[#2ed3bf] text-[#0c2f2c] hover:bg-[#5fe3d2]">Create free account <ArrowRight /></Button>
         </div>
       </section>
     </MarketingShell>

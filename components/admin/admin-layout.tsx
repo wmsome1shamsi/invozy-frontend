@@ -2,7 +2,6 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
-import { motion } from "framer-motion";
 import { clearAdminSession, getAdminToken, isAdminUser } from "@/lib/auth";
 import { ROUTES } from "@/lib/constants";
 import { useAdmin } from "@/hooks/useAdmin";
@@ -43,7 +42,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
   }
 
   if (admin.data && !isAdminUser(admin.data)) {
-    return <main className="grid min-h-screen place-items-center bg-background p-6"><ErrorState title="You don't have permission to access this area." description="Backend authorization is required for every admin action." /></main>;
+    return <main className="grid min-h-screen place-items-center bg-background p-6"><ErrorState title="You don't have access to the admin area" description="Sign in with an admin account to continue." /></main>;
   }
 
   return (
@@ -51,9 +50,9 @@ export function AdminLayout({ children }: { children: ReactNode }) {
       <AdminSidebar />
       <div className="min-w-0 flex-1">
         <AdminHeader />
-        <motion.main key={pathname} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.18 }} className="mx-auto w-full max-w-[1680px] px-4 py-6 sm:px-6 lg:px-8">
+        <main className="mx-auto w-full max-w-[1440px] px-4 pb-12 pt-6 sm:px-6 lg:px-10 lg:pt-8">
           {children}
-        </motion.main>
+        </main>
       </div>
     </div>
   );

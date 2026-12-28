@@ -43,52 +43,54 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }, [mounted, pathname, permissions.data, router]);
 
   if (!mounted || !getUserToken()) {
-    return <main className="grid min-h-screen place-items-center bg-background text-sm text-muted-foreground">Redirecting to login...</main>;
+    return <ShellMessage>Redirecting to sign in…</ShellMessage>;
   }
 
   if (permissions.isLoading) {
-    return <main className="grid min-h-screen place-items-center bg-background text-sm text-muted-foreground">Loading workspace permissions...</main>;
+    return <ShellMessage>Loading your workspace…</ShellMessage>;
   }
 
   if (permissions.isError || !permissions.data) {
-    return <main className="grid min-h-screen place-items-center bg-background text-sm text-muted-foreground">Unable to load workspace permissions.</main>;
+    return <ShellMessage busy={false}>We couldn&apos;t load your workspace. Refresh the page to try again.</ShellMessage>;
   }
 
   if (!canAccessCustomerPath(pathname, permissions.data)) {
-    return <main className="grid min-h-screen place-items-center bg-background text-sm text-muted-foreground">Redirecting...</main>;
+    return <ShellMessage>Redirecting…</ShellMessage>;
   }
 
   return (
     <div className="min-h-screen bg-background">
       <div className="fixed inset-y-0 left-0 z-40 hidden lg:block">
-        <Sidebar plan={subscription.data?.plan ?? "FREE"} permissions={permissions.data} />
+        <Sidebar subscription={subscription.data?.subscription} permissions={permissions.data} />
       </div>
       <AnimatePresence>
         {open ? (
           <motion.div className="fixed inset-0 z-50 lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-            <button className="absolute inset-0 bg-black/40" aria-label="Close navigation" onClick={() => setOpen(false)} type="button" />
+            <button className="absolute inset-0 bg-slate-950/50 backdrop-blur-[2px]" aria-label="Close navigation" onClick={() => setOpen(false)} type="button" />
             <motion.div className="relative h-full" initial={{ x: -300 }} animate={{ x: 0 }} exit={{ x: -300 }} transition={{ duration: 0.2 }}>
-              <Sidebar plan={subscription.data?.plan ?? "FREE"} permissions={permissions.data} onNavigate={() => setOpen(false)} />
+              <Sidebar subscription={subscription.data?.subscription} permissions={permissions.data} onNavigate={() => setOpen(false)} />
             </motion.div>
           </motion.div>
         ) : null}
       </AnimatePresence>
-      <div className="min-w-0 lg:pl-72">
+      <div className="min-w-0 lg:pl-64">
         <TopNavbar user={user} onMenuClick={() => setOpen(true)} />
-        <AnimatePresence mode="wait">
-          <motion.main
-            key={pathname}
-            className="mx-auto w-full max-w-[1600px] px-4 pb-24 pt-5 sm:px-6 sm:pt-6 lg:px-8 lg:pb-8"
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.18, ease: "easeOut" }}
-          >
-            {children}
-          </motion.main>
-        </AnimatePresence>
+        <main className="mx-auto w-full max-w-[1440px] px-4 pb-28 pt-6 sm:px-6 lg:px-10 lg:pb-12 lg:pt-8">
+          {children}
+        </main>
         <MobileBottomNav permissions={permissions.data} />
       </div>
     </div>
+  );
+}
+
+function ShellMessage({ children, busy = true }: { children: React.ReactNode; busy?: boolean }) {
+  return (
+    <main className="grid min-h-screen place-items-center bg-background">
+      <div className="flex items-center gap-3 text-sm text-muted-foreground">
+        {busy ? <span className="size-4 animate-spin rounded-full border-2 border-primary/25 border-t-primary" aria-hidden="true" /> : null}
+        {children}
+      </div>
+    </main>
   );
 }

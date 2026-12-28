@@ -4,23 +4,17 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AlertCircle, CheckCircle2, KeyRound, Loader2, UserPlus } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { useToast } from "@/components/common/toast";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/form";
 import { getCustomerApiErrorCode, getCustomerApiErrorMessage } from "@/src/lib/customer/api";
+import { passwordSchema as password } from "@/src/lib/customer/validation";
 import { formatDate } from "@/src/lib/customer/formatters";
 import { useAcceptTeamInvite, useTeamInvitePreview } from "@/src/hooks/customer/useTeam";
 
-const password = z
-  .string()
-  .min(8, "Use at least 8 characters.")
-  .regex(/[A-Z]/, "Add an uppercase letter.")
-  .regex(/[a-z]/, "Add a lowercase letter.")
-  .regex(/[0-9]/, "Add a number.")
-  .regex(/[^A-Za-z0-9]/, "Add a special character.");
 
 const schema = z
   .object({
@@ -28,8 +22,7 @@ const schema = z
       .string()
       .trim()
       .min(1, "Full name is required.")
-      .max(100, "Use 100 characters or fewer.")
-      .regex(/^[A-Za-z\s'-]+$/, "Use letters, spaces, hyphens, or apostrophes."),
+      .max(100, "Use 100 characters or fewer."),
     password,
     confirmPassword: z.string(),
   })
@@ -38,28 +31,52 @@ const schema = z
 export function AcceptInviteForm({ token }: { token: string }) {
   const router = useRouter();
   const toast = useToast();
-  const preview = useTeamInvitePreview(token);
-  const acceptInvite = useAcceptTeamInvite(token);
   const [accepted, setAccepted] = useState(false);
+  const [submissionError, setSubmissionError] = useState<string | null>(null);
+  const preview = useTeamInvitePreview(token, !accepted);
+  const acceptInvite = useAcceptTeamInvite(token);
   const form = useForm<z.infer<typeof schema>>({ resolver: zodResolver(schema), defaultValues: { fullName: "", password: "", confirmPassword: "" } });
 
+  useEffect(() => {
+    if (!accepted) return;
+    const timeout = window.setTimeout(() => router.replace("/login"), 2000);
+    return () => window.clearTimeout(timeout);
+  }, [accepted, router]);
+
   const submit = form.handleSubmit(async (values) => {
+    if (acceptInvite.isPending || accepted) return;
+    setSubmissionError(null);
     try {
-      const response = await acceptInvite.mutateAsync({ fullName: values.fullName, password: values.password });
+      await acceptInvite.mutateAsync({ fullName: values.fullName, password: values.password });
       setAccepted(true);
-      toast(response.message || "Account created, please login.", "success");
-      window.setTimeout(() => router.replace("/login"), 1200);
+      toast("Invitation accepted. Sign in with your email and new password.", "success");
     } catch (error) {
       const code = getCustomerApiErrorCode(error);
       const message =
         code === "INVITE_EXPIRED"
-          ? "This invite has expired. Ask the account owner to resend it."
+          ? "This invitation has expired. Contact the owner for a new invitation."
           : code === "INVALID_INVITE"
             ? "This invite is invalid or has already been used."
             : getCustomerApiErrorMessage(error);
-      toast(message, code === "TEAM_REQUIRES_PAID_PLAN" ? "warning" : "error");
+      setSubmissionError(message);
     }
   });
+
+  if (accepted) {
+    return (
+      <div role="status" className="grid justify-items-center gap-4 text-center">
+        <div className="grid h-12 w-12 place-items-center rounded-lg bg-success/10 text-success">
+          <CheckCircle2 className="h-6 w-6" />
+        </div>
+        <div>
+          <h1 className="text-xl font-semibold text-foreground">Invitation accepted</h1>
+          <p className="mt-2 text-sm leading-6 text-muted-foreground">Invitation accepted. Sign in with your email and new password.</p>
+        </div>
+        <Button asChild href="/login" className="w-full">Go to Login</Button>
+      </div>
+    );
+  }
+
 
   if (preview.isLoading) {
     return (
@@ -73,11 +90,11 @@ export function AcceptInviteForm({ token }: { token: string }) {
   if (preview.isError || !preview.data || preview.data.status !== "PENDING") {
     const code = getCustomerApiErrorCode(preview.error);
     const message =
-      code === "INVITE_EXPIRED"
-        ? "This invite has expired. Ask the account owner to resend it."
-        : code === "INVALID_INVITE" || preview.data?.status !== "PENDING"
+      code === "INVITE_EXPIRED" || preview.data?.status === "EXPIRED"
+        ? "This invitation has expired. Contact the owner for a new invitation."
+        : code === "INVALID_INVITE" || (preview.data && preview.data.status !== "PENDING")
           ? "This invite is invalid or has already been used."
-          : getCustomerApiErrorMessage(preview.error, "This invite is invalid or has expired.");
+          : getCustomerApiErrorMessage(preview.error, "Unable to check this invitation. Please try again.");
     return (
       <div className="grid justify-items-center gap-4 text-center">
         <div className="grid h-12 w-12 place-items-center rounded-lg bg-error/10 text-error">
@@ -92,20 +109,6 @@ export function AcceptInviteForm({ token }: { token: string }) {
     );
   }
 
-  if (accepted) {
-    return (
-      <div className="grid justify-items-center gap-4 text-center">
-        <div className="grid h-12 w-12 place-items-center rounded-lg bg-success/10 text-success">
-          <CheckCircle2 className="h-6 w-6" />
-        </div>
-        <div>
-          <h1 className="text-xl font-semibold text-foreground">Account created</h1>
-          <p className="mt-2 text-sm leading-6 text-muted-foreground">Please log in with {preview.data.email}. Redirecting to login.</p>
-        </div>
-        <Button asChild href="/login" className="w-full">Go to Login</Button>
-      </div>
-    );
-  }
 
   return (
     <div className="grid gap-5">
@@ -115,13 +118,16 @@ export function AcceptInviteForm({ token }: { token: string }) {
         </div>
         <h2 className="mt-4 text-xl font-semibold text-foreground">Join workspace</h2>
         <p className="mt-2 text-sm leading-6 text-muted-foreground">Create your member login for <span className="font-medium text-foreground">{preview.data.email}</span>.</p>
-        <p className="mt-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">Expires {formatDate(preview.data.expiresAt)}</p>
+        <p className="mt-2 text-xs font-medium text-muted-foreground">Expires {formatDate(preview.data.expiresAt)}</p>
       </div>
       <form className="grid gap-4" onSubmit={submit}>
-        <Field label="Full Name" error={form.formState.errors.fullName?.message}><Input autoComplete="name" {...form.register("fullName")} /></Field>
-        <Field label="Password" error={form.formState.errors.password?.message}><Input type="password" autoComplete="new-password" {...form.register("password")} /></Field>
-        <Field label="Confirm Password" error={form.formState.errors.confirmPassword?.message}><Input type="password" autoComplete="new-password" {...form.register("confirmPassword")} /></Field>
-        <Button type="submit" className="w-full" isLoading={form.formState.isSubmitting}><KeyRound className="h-4 w-4" />Accept Invite</Button>
+        <Field label="Invited email"><Input type="email" aria-label="Invited email" readOnly value={preview.data.email} autoComplete="email" /></Field>
+        <Field label="Full name" error={form.formState.errors.fullName?.message}><Input aria-label="Full name" required maxLength={100} autoComplete="name" {...form.register("fullName")} /></Field>
+        <Field label="Password" error={form.formState.errors.password?.message}><Input aria-label="Password" required type="password" autoComplete="new-password" {...form.register("password")} /></Field>
+        <Field label="Confirm password" error={form.formState.errors.confirmPassword?.message}><Input aria-label="Confirm password" required type="password" autoComplete="new-password" {...form.register("confirmPassword")} /></Field>
+        <p className="text-sm text-muted-foreground">Use at least 8 characters with uppercase, lowercase, a number, and a special character.</p>
+        {submissionError ? <p role="alert" className="text-sm text-error">{submissionError}</p> : null}
+        <Button type="submit" className="w-full" isLoading={form.formState.isSubmitting || acceptInvite.isPending}><KeyRound className="h-4 w-4" />Accept Invitation &amp; Set Password</Button>
         <p className="text-center text-sm text-muted-foreground">Already accepted? <Link href="/login" className="font-medium text-primary">Log in</Link></p>
       </form>
     </div>

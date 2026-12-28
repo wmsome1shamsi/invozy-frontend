@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Filter, Newspaper, Search } from "lucide-react";
+import { ArrowLeft, ArrowRight, Filter, Search } from "lucide-react";
 import { BlogCard } from "@/components/blog/blog-card";
 import { JsonLd } from "@/components/seo/json-ld";
 import { blogDefaultSort, getBlogCategories, getBlogPosts, getSafeBlogErrorMessage, normalizeBlogPage, toApiPage } from "@/lib/blog";
@@ -73,12 +73,8 @@ export default async function BlogPage({ searchParams }: Props) {
       <section className="border-b border-border bg-card">
         <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
           <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 rounded-full border border-border bg-background px-3 py-1 text-sm font-medium text-muted-foreground">
-              <Newspaper className="h-4 w-4 text-primary" />
-              InvoRights growth library
-            </div>
-            <h1 className="mt-5 text-4xl font-semibold leading-tight tracking-tight text-foreground sm:text-5xl">
-              Practical invoicing, tax, and payment guides for growing businesses.
+            <h1 className="text-4xl font-semibold leading-tight tracking-tight text-foreground sm:text-5xl">
+              Guides to invoicing, tax and getting paid
             </h1>
             <p className="mt-5 max-w-2xl text-base leading-8 text-muted-foreground">
               Browse focused articles about invoices, GST, quotations, payment tracking, expenses, and financial reporting.
@@ -88,7 +84,7 @@ export default async function BlogPage({ searchParams }: Props) {
       </section>
 
       <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-        <form action="/blog" className="mb-8 grid gap-3 rounded-lg border border-border bg-card p-4 shadow-sm lg:grid-cols-[1fr_220px_180px_auto] lg:items-end">
+        <form action="/blog" className="mb-8 grid gap-3 rounded-xl border border-border bg-card p-4 lg:grid-cols-[1fr_220px_180px_auto] lg:items-end">
           <label className="grid gap-2 text-sm font-medium text-foreground">
             Search
             <span className="relative">
@@ -114,20 +110,17 @@ export default async function BlogPage({ searchParams }: Props) {
             </select>
           </label>
           {params.tag ? <input type="hidden" name="tag" value={params.tag} /> : null}
-          <button className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition hover:-translate-y-0.5 hover:bg-primary/90" type="submit">
+          <button className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition hover:bg-primary/90" type="submit">
             <Filter className="h-4 w-4" />
             Apply
           </button>
         </form>
 
         <div className="mb-8 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <div>
-            <p className="text-sm font-semibold uppercase text-primary">Latest articles</p>
-            <h2 className="mt-2 text-2xl font-semibold tracking-tight text-foreground">Newest first</h2>
-          </div>
+          <h2 className="text-2xl font-semibold text-foreground">Latest articles</h2>
           <div className="flex max-w-full flex-wrap gap-2">
             {categories.map((category) => (
-              <Link key={category.id} href={`/blog/category/${category.slug}`} className="rounded-lg border border-border bg-card px-3 py-2 text-sm font-medium text-muted-foreground transition duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:text-primary">
+              <Link key={category.id} href={`/blog/category/${category.slug}`} className="rounded-lg border border-border bg-card px-3 py-2 text-sm font-medium text-muted-foreground transition duration-200 hover:border-primary/40 hover:text-primary">
                 {category.name}
               </Link>
             ))}
@@ -152,16 +145,16 @@ export default async function BlogPage({ searchParams }: Props) {
           </div>
         )}
 
-        {postsPage ? (
-          <div className="mt-10 flex flex-col gap-3 rounded-lg border border-border bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
+        {postsPage && Number.isFinite(postsPage.page) && postsPage.totalPages > 1 ? (
+          <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="text-sm text-muted-foreground">
-              Page {postsPage.page + 1} of {Math.max(1, postsPage.totalPages)} · {postsPage.totalElements} articles
+              Page {postsPage.page + 1} of {postsPage.totalPages}
             </div>
             <div className="flex gap-2">
               <Link
                 aria-disabled={postsPage.first}
                 href={`/blog${queryString({ ...params, page: String(postsPage.page) })}`}
-                className={`inline-flex min-h-10 items-center gap-2 rounded-lg border border-border px-4 text-sm font-medium transition ${postsPage.first ? "pointer-events-none opacity-45" : "hover:-translate-y-0.5 hover:bg-muted"}`}
+                className={`inline-flex h-9 items-center gap-2 rounded-lg border border-input bg-card px-3.5 text-sm font-medium transition ${postsPage.first ? "pointer-events-none opacity-45" : "hover:bg-muted"}`}
               >
                 <ArrowLeft className="h-4 w-4" />
                 Previous
@@ -169,7 +162,7 @@ export default async function BlogPage({ searchParams }: Props) {
               <Link
                 aria-disabled={postsPage.last}
                 href={`/blog${queryString({ ...params, page: String(postsPage.page + 2) })}`}
-                className={`inline-flex min-h-10 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition ${postsPage.last ? "pointer-events-none opacity-45" : "hover:-translate-y-0.5 hover:bg-primary/90"}`}
+                className={`inline-flex h-9 items-center gap-2 rounded-lg border border-input bg-card px-3.5 text-sm font-medium transition ${postsPage.last ? "pointer-events-none opacity-45" : "hover:bg-muted"}`}
               >
                 Next
                 <ArrowRight className="h-4 w-4" />

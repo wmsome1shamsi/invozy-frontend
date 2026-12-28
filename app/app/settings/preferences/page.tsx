@@ -7,11 +7,13 @@ import { Card } from "@/components/ui/card";
 export default function PreferencesPage() {
   return (
     <div className="grid gap-6">
-      <PageHeader title="Preferences" description="Theme preference is persisted and can follow the system setting." />
-      <Card>
-        <h2 className="font-semibold">Theme</h2>
-        <p className="mt-2 text-sm text-muted-foreground">Choose light, dark, or system preference.</p>
-        <div className="mt-4"><ThemeToggle /></div>
+      <PageHeader title="Preferences" description="Personalize how the workspace looks on this device." />
+      <Card className="flex max-w-3xl flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 className="text-[15px] font-semibold">Appearance</h2>
+          <p className="mt-0.5 text-sm text-muted-foreground">Use light or dark mode, or follow your system setting.</p>
+        </div>
+        <ThemeToggle />
       </Card>
     </div>
   );

@@ -71,7 +71,7 @@ export default async function BlogCategoryPage({ params, searchParams }: Props) 
             <ArrowLeft className="h-4 w-4" />
             Back to blog
           </Link>
-          <p className="mt-6 text-sm font-semibold uppercase text-primary">Topic cluster</p>
+          <p className="mt-6 text-sm font-medium text-primary">Topic cluster</p>
           <h1 className="mt-3 text-4xl font-semibold tracking-tight capitalize text-foreground sm:text-5xl">{categoryName} articles</h1>
           <p className="mt-4 max-w-2xl text-base leading-8 text-muted-foreground">
             {category?.description || `Focused InvoRights guidance for ${categoryName.toLowerCase()} workflows, written for search visibility and practical business use.`}
@@ -98,17 +98,17 @@ export default async function BlogCategoryPage({ params, searchParams }: Props) 
           </div>
         )}
 
-        {postsPage ? (
+        {postsPage && Number.isFinite(postsPage.page) && postsPage.totalPages > 1 ? (
           <div className="mt-10 flex flex-col gap-3 rounded-lg border border-border bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="text-sm text-muted-foreground">
               Page {postsPage.page + 1} of {Math.max(1, postsPage.totalPages)}
             </div>
             <div className="flex gap-2">
-              <Link aria-disabled={postsPage.first} href={pageHref(categorySlug, postsPage.page, query.sort)} className={`inline-flex min-h-10 items-center gap-2 rounded-lg border border-border px-4 text-sm font-medium transition ${postsPage.first ? "pointer-events-none opacity-45" : "hover:-translate-y-0.5 hover:bg-muted"}`}>
+              <Link aria-disabled={postsPage.first} href={pageHref(categorySlug, postsPage.page, query.sort)} className={`inline-flex min-h-10 items-center gap-2 rounded-lg border border-border px-4 text-sm font-medium transition ${postsPage.first ? "pointer-events-none opacity-45" : " hover:bg-muted"}`}>
                 <ArrowLeft className="h-4 w-4" />
                 Previous
               </Link>
-              <Link aria-disabled={postsPage.last} href={pageHref(categorySlug, postsPage.page + 2, query.sort)} className={`inline-flex min-h-10 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition ${postsPage.last ? "pointer-events-none opacity-45" : "hover:-translate-y-0.5 hover:bg-primary/90"}`}>
+              <Link aria-disabled={postsPage.last} href={pageHref(categorySlug, postsPage.page + 2, query.sort)} className={`inline-flex min-h-10 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition ${postsPage.last ? "pointer-events-none opacity-45" : " hover:bg-primary/90"}`}>
                 Next
                 <ArrowRight className="h-4 w-4" />
               </Link>

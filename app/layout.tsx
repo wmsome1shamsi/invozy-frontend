@@ -1,22 +1,21 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Geist } from "next/font/google";
 import { Analytics } from "@/components/analytics";
 import { Providers } from "./providers";
 import "./globals.css";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://invorights.com";
-const title = "SmartInvoice";
+const title = "InvoRights";
 const description = "Invoice, quotation, expense, and financial management software for modern businesses.";
 
-const inter = Inter({
-  variable: "--font-inter",
+const geist = Geist({
+  variable: "--font-geist",
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
 });
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  applicationName: "SmartInvoice",
+  applicationName: "InvoRights",
   title: {
     default: title,
     template: "%s | InvoRights",
@@ -40,7 +39,7 @@ export const metadata: Metadata = {
     title,
     description,
     url: "/",
-    siteName: "SmartInvoice",
+    siteName: "InvoRights",
     images: [
       {
         url: "/brand/invorights-logo.png",
@@ -64,7 +63,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${inter.variable} h-full antialiased`}
+      className={`${geist.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col">

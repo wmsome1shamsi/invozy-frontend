@@ -3,7 +3,10 @@ import { CUSTOMER_API_BASE_URL, customerApi } from "@/src/lib/customer/api";
 import type { AcceptTeamInviteRequest, TeamInvite, TeamInvitePreview, TeamInviteRequest, TeamMember, PermissionKey } from "@/src/types/customer";
 
 function publicTeamInviteUrl(path: string) {
-  return CUSTOMER_API_BASE_URL ? `${CUSTOMER_API_BASE_URL}${path}` : path;
+  if (!CUSTOMER_API_BASE_URL) {
+    throw new Error("NEXT_PUBLIC_API_BASE_URL must be configured for team invitations.");
+  }
+  return `${CUSTOMER_API_BASE_URL.replace(/\/+$/, "")}${path}`;
 }
 
 export const teamService = {

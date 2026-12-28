@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 
 export default function VerifyEmailPage() {
   return (
-    <AuthCard title="Verify your email" description="Use the verification link from your inbox. In dev mode, the returned token can be used here.">
+    <AuthCard title="Verify your email" description="Enter the code we sent to your email, or open the link in that email.">
       <Suspense><VerifyEmailForm /></Suspense>
     </AuthCard>
   );

@@ -1,11 +1,9 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { Loader2 } from "lucide-react";
 import { Suspense, useEffect, useState } from "react";
-import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { StatusScreen } from "@/components/billing/status-screen";
 import { openPaddleCheckout } from "@/src/lib/customer/paddle";
 
 export default function BillingCheckoutPage() {
@@ -17,14 +15,7 @@ export default function BillingCheckoutPage() {
 }
 
 function BillingCheckoutLoading() {
-  return (
-    <main className="grid min-h-screen place-items-center bg-background px-4 text-sm text-muted-foreground">
-      <Card className="flex items-center gap-3">
-        <Loader2 className="h-4 w-4 animate-spin text-primary" />
-        <span>Opening payment checkout...</span>
-      </Card>
-    </main>
-  );
+  return <StatusScreen tone="loading" title="Opening secure checkout" description="The payment window will open in a moment." />;
 }
 
 function BillingCheckoutContent() {
@@ -45,7 +36,7 @@ function BillingCheckoutContent() {
         await openPaddleCheckout(transactionId, checkoutKind);
       } catch (checkoutError) {
         if (active) {
-          setCheckoutError(checkoutError instanceof Error ? checkoutError.message : "Unable to open Paddle checkout.");
+          setCheckoutError(checkoutError instanceof Error ? checkoutError.message : "The payment window didn't open. Check your connection and try again.");
         }
       }
     }
@@ -59,15 +50,10 @@ function BillingCheckoutContent() {
 
   if (error) {
     return (
-      <main className="min-h-screen bg-background px-4 py-10 sm:px-6">
-        <div className="mx-auto grid w-full max-w-3xl gap-6">
-          <PageHeader title="Checkout Unavailable" description={error} />
-          <Card className="flex flex-col gap-2 sm:flex-row sm:justify-end">
-            <Button type="button" variant="secondary" onClick={() => router.refresh()}>Retry</Button>
-            {checkoutKind === "subscription" ? <Button asChild href="/app/subscription">View Subscription</Button> : null}
-          </Card>
-        </div>
-      </main>
+      <StatusScreen tone="error" title="Checkout couldn't open" description={transactionId ? error : checkoutKind === "subscription" ? "This checkout link is incomplete. Start again from your subscription page." : "This payment link is incomplete. Ask the business that sent it for a new link."}>
+        {transactionId ? <Button type="button" className="w-full" onClick={() => router.refresh()}>Try again</Button> : null}
+        {checkoutKind === "subscription" ? <Button asChild href="/app/subscription" variant={transactionId ? "ghost" : "primary"} className="w-full">Go to subscription</Button> : null}
+      </StatusScreen>
     );
   }
 

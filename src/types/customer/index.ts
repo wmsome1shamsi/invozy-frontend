@@ -222,6 +222,11 @@ export type AiInvoiceDraft = {
   message?: string;
 };
 
+export type QuotationPagination = {
+  page?: number;
+  size?: number;
+};
+
 export type QuotationRequest = {
   clientName: string;
   clientEmail: string;
@@ -235,6 +240,7 @@ export type QuotationRequest = {
 export type QuotationResponse = Omit<QuotationRequest, "lineItems"> & {
   id: number;
   quotationNumber?: string;
+  convertedInvoiceId?: number | null;
   lineItems: Array<InvoiceLineItemRequest & { lineTotalCents?: number }>;
   subtotalCents?: number;
   taxAmountCents?: number;

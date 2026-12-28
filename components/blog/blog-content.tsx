@@ -111,7 +111,7 @@ function BlogBlockView({ block }: { block: BlogBlock }) {
     case "productCTA": {
       return (
         <Link href="/signup" className="blog-product-cta">
-          <span>{textValue(data, ["label", "title", "text"], "Start with SmartInvoice")}</span>
+          <span>{textValue(data, ["label", "title", "text"], "Start with InvoRights")}</span>
           <ArrowRight className="h-4 w-4" />
         </Link>
       );
@@ -140,7 +140,7 @@ export function ProductLinks({ links }: { links: ProductLink[] }) {
       <h2 className="text-lg font-semibold text-foreground">Continue with InvoRights</h2>
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         {ordered.map((link) => (
-          <Link key={`${link.href}-${link.order}`} href="/signup" className="group flex min-h-12 items-center justify-between gap-3 rounded-lg border border-border bg-card px-4 text-sm font-medium transition duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:text-primary">
+          <Link key={`${link.href}-${link.order}`} href="/signup" className="group flex min-h-12 items-center justify-between gap-3 rounded-lg border border-border bg-card px-4 text-sm font-medium transition duration-200 hover:border-primary/40 hover:text-primary">
             {link.label}
             <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
           </Link>
@@ -157,7 +157,7 @@ export function RelatedPosts({ posts }: { posts: BlogPostSummaryResponse[] }) {
     <section className="border-t border-border pt-10">
       <div className="mb-5 flex items-end justify-between gap-4">
         <div>
-          <p className="text-sm font-semibold uppercase text-primary">Related posts</p>
+          <p className="text-sm font-medium text-primary">Related posts</p>
           <h2 className="mt-2 text-2xl font-semibold tracking-tight text-foreground">Keep building your billing workflow</h2>
         </div>
         <Link href="/blog" className="hidden text-sm font-medium text-primary transition hover:text-foreground sm:inline-flex">

@@ -1,33 +1,46 @@
 import type { Metadata } from "next";
-import { BarChart3, Bot, CreditCard, FileText, ReceiptText, ShieldCheck, Wallet } from "lucide-react";
-import { MarketingShell } from "@/components/marketing/marketing-shell";
-import { Card } from "@/components/ui/card";
+import { BarChart3, CreditCard, FileText, Percent, ReceiptText, Sparkles, Users, Wallet } from "lucide-react";
+import { MarketingIntro, MarketingShell } from "@/components/marketing/marketing-shell";
+import { Button } from "@/components/ui/button";
 import { buildMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildMetadata({
   title: "Invoice Software Features for Businesses",
-  description: "Explore SmartInvoice features for invoices, quotes, GST, expenses, payments, and reports. Build a clearer billing workflow today.",
+  description: "Explore InvoRights features for invoices, quotes, GST, expenses, payments, and reports. Build a clearer billing workflow today.",
   path: "/features",
 });
 
 const features = [
-  ["Invoice Management", FileText, "Create, edit, filter, download PDFs, mark paid, and manage invoice lifecycle rules."],
-  ["AI Invoice Generation", Bot, "Generate drafts from prompts with mandatory review and no invented pricing."],
-  ["Quotation Management", ReceiptText, "Build quotations and convert accepted work into invoices."],
-  ["Online Payment", CreditCard, "Paid-plan payment links connect through backend payment infrastructure."],
-  ["Expense Tracking", Wallet, "Track categorized expenses with Free monthly usage limits."],
-  ["Financial Reports", BarChart3, "Unlock monthly, yearly, PDF, and CSV reports on Paid."],
-  ["Tax/GST", ShieldCheck, "Configure default tax and reuse it across invoices and quotations."],
+  { title: "Invoices", icon: FileText, body: "Create, edit and download invoices as PDFs. Filter by status, spot overdue ones, and mark them paid.", plan: "Free" },
+  { title: "AI drafts", icon: Sparkles, body: "Describe the work in plain words and get a draft invoice to review. Prices are never made up: you confirm every number.", plan: "Free" },
+  { title: "Quotations", icon: ReceiptText, body: "Send quotes and convert accepted ones straight into invoices.", plan: "Free" },
+  { title: "Tax and GST", icon: Percent, body: "Set your default tax rate once and it's applied to new invoices and quotes.", plan: "Free" },
+  { title: "Expenses", icon: Wallet, body: "Record spending with a category and date so it shows up next to your income.", plan: "Free" },
+  { title: "Online payments", icon: CreditCard, body: "Add a payment link to any invoice and share it by email or WhatsApp. Paid invoices update automatically.", plan: "Paid" },
+  { title: "Income and reports", icon: BarChart3, body: "Monthly income, expenses and savings in charts you can read at a glance.", plan: "Paid" },
+  { title: "Team access", icon: Users, body: "Invite teammates and decide what each person can see and do.", plan: "Paid" },
 ] as const;
 
 export default function FeaturesPage() {
   return (
     <MarketingShell>
-      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Everything customers need to manage billing.</h1>
-        <p className="mt-4 max-w-2xl text-base leading-7 text-muted-foreground">InvoRights keeps invoices, quotations, expenses, income, subscription usage, and reporting in a clear SaaS workspace.</p>
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {features.map(([title, Icon, body]) => <Card key={title}><Icon className="h-5 w-5 text-primary" /><h2 className="mt-4 font-semibold">{title}</h2><p className="mt-2 text-sm leading-6 text-muted-foreground">{body}</p></Card>)}
+      <MarketingIntro title="What you can do with InvoRights" description="Everything from the first quote to the final payment, plus a clear view of how the business is doing." />
+      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+        <div className="grid gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
+          {features.map(({ title, icon: Icon, body, plan }) => (
+            <article key={title} className="group bg-card p-6 transition-colors duration-300 hover:bg-muted/60">
+              <div className="flex items-center justify-between">
+                <Icon className="size-5 text-primary transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-0.5 group-hover:scale-110 motion-reduce:transform-none" />
+                {plan === "Paid" ? <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">Paid plan</span> : null}
+              </div>
+              <h2 className="mt-5 text-base font-semibold text-foreground">{title}</h2>
+              <p className="mt-1.5 text-sm leading-6 text-muted-foreground">{body}</p>
+            </article>
+          ))}
+        </div>
+        <div className="mt-12 flex flex-col gap-3 sm:flex-row">
+          <Button asChild href="/signup" size="lg">Start free</Button>
+          <Button asChild href="/pricing" size="lg" variant="secondary">Compare plans</Button>
         </div>
       </section>
     </MarketingShell>

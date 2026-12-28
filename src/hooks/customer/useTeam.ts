@@ -18,12 +18,14 @@ export function useAcceptedTeamInvites(enabled = true) {
   });
 }
 
-export function useTeamInvitePreview(token: string) {
+export function useTeamInvitePreview(token: string, enabled = true) {
   return useQuery({
     queryKey: ["customer", "team", "invite-preview", token],
     queryFn: () => teamService.previewInvite(token),
     retry: false,
-    enabled: Boolean(token),
+    enabled: Boolean(token) && enabled,
+    staleTime: 0,
+    refetchOnMount: "always",
   });
 }
 

@@ -11,6 +11,7 @@ import { useToast } from "@/components/common/toast";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/form";
 import { getCustomerApiErrorCode, getCustomerApiErrorMessage } from "@/src/lib/customer/api";
+import { passwordSchema as password } from "@/src/lib/customer/validation";
 import { authService } from "@/src/services/customer/auth.service";
 
 const fullName = z
@@ -19,13 +20,6 @@ const fullName = z
   .min(1, "Full name is required.")
   .max(100, "Use 100 characters or fewer.")
   .regex(/^[A-Za-z\s'-]+$/, "Use letters, spaces, hyphens, or apostrophes.");
-const password = z
-  .string()
-  .min(8, "Use at least 8 characters.")
-  .regex(/[A-Z]/, "Add an uppercase letter.")
-  .regex(/[a-z]/, "Add a lowercase letter.")
-  .regex(/[0-9]/, "Add a number.")
-  .regex(/[^A-Za-z0-9]/, "Add a special character.");
 
 const loginSchema = z.object({ email: z.email("Enter a valid email.").max(254, "Use 254 characters or fewer."), password: z.string().min(1, "Password is required.") });
 const signupSchema = z
@@ -104,7 +98,7 @@ export function SignupForm() {
   });
   return (
     <form className="grid gap-4" onSubmit={submit}>
-      <Field label="Full Name" error={form.formState.errors.name?.message}>
+      <Field label="Full name" error={form.formState.errors.name?.message}>
         <IconInput icon={UserRound}><Input autoComplete="name" placeholder="Enter your full name" {...form.register("name")} /></IconInput>
       </Field>
       <Field label="Email" error={form.formState.errors.email?.message}>
@@ -116,14 +110,14 @@ export function SignupForm() {
         </PasswordInput>
       </Field>
       <p className="-mt-3 text-sm text-muted-foreground">Use at least 8 characters with uppercase, lowercase, a number, and a special character.</p>
-      <Field label="Confirm Password" error={form.formState.errors.confirmPassword?.message}>
+      <Field label="Confirm password" error={form.formState.errors.confirmPassword?.message}>
         <PasswordInput show={showConfirmPassword} onToggle={() => setShowConfirmPassword((value) => !value)}>
           <Input type={showConfirmPassword ? "text" : "password"} autoComplete="new-password" placeholder="Confirm your password" {...form.register("confirmPassword")} />
         </PasswordInput>
       </Field>
       <label className="flex items-start gap-2 text-sm text-muted-foreground"><input type="checkbox" className="mt-0.5 h-4 w-4 rounded border-border accent-primary" {...form.register("termsAccepted")} />I agree to the <Link href="/pricing" className="font-medium text-primary">Terms</Link> and <Link href="/contact" className="font-medium text-primary">Privacy Policy</Link>.</label>
       {form.formState.errors.termsAccepted?.message ? <p className="text-sm text-error">{form.formState.errors.termsAccepted.message}</p> : null}
-      <Button type="submit" className="min-h-12 w-full rounded-[10px] bg-primary text-base hover:bg-[#115E59]" isLoading={form.formState.isSubmitting}>Create Account</Button>
+      <Button type="submit" className="min-h-12 w-full rounded-[10px] bg-primary text-base hover:bg-[#115E59]" isLoading={form.formState.isSubmitting}>Create account</Button>
       <p className="text-center text-base text-muted-foreground">Already have an account? <Link href="/login" className="font-medium text-primary">Log in</Link></p>
     </form>
   );
@@ -142,7 +136,7 @@ export function ForgotPasswordForm() {
       toast(getCustomerApiErrorMessage(error), "error");
     }
   });
-  return <form className="grid gap-4" onSubmit={submit}>{devToken ? <p className="rounded-lg bg-muted p-3 text-sm text-muted-foreground">Dev reset token: <span className="font-medium text-foreground">{devToken}</span></p> : null}<Field label="Email" error={form.formState.errors.email?.message}><Input type="email" autoComplete="email" {...form.register("email")} /></Field><Button type="submit" className="w-full" isLoading={form.formState.isSubmitting}>Send Reset Instructions</Button><Link href="/login" className="text-center text-sm font-medium text-primary">Back to login</Link></form>;
+  return <form className="grid gap-4" onSubmit={submit}>{devToken ? <p className="rounded-lg bg-muted p-3 text-sm text-muted-foreground">Dev reset token: <span className="font-medium text-foreground">{devToken}</span></p> : null}<Field label="Email" error={form.formState.errors.email?.message}><Input type="email" autoComplete="email" {...form.register("email")} /></Field><Button type="submit" className="w-full" isLoading={form.formState.isSubmitting}>Send reset link</Button><Link href="/login" className="text-center text-sm font-medium text-primary">Back to login</Link></form>;
 }
 
 export function ResetPasswordForm() {
@@ -164,7 +158,7 @@ export function ResetPasswordForm() {
       toast(getCustomerApiErrorMessage(error), "error");
     }
   });
-  return <form className="grid gap-4" onSubmit={submit}><Field label="New Password" error={form.formState.errors.password?.message}><Input type="password" autoComplete="new-password" {...form.register("password")} /></Field><Field label="Confirm Password" error={form.formState.errors.confirmPassword?.message}><Input type="password" autoComplete="new-password" {...form.register("confirmPassword")} /></Field><Button type="submit" className="w-full" isLoading={form.formState.isSubmitting}>Reset Password</Button></form>;
+  return <form className="grid gap-4" onSubmit={submit}><Field label="New password" error={form.formState.errors.password?.message}><Input type="password" autoComplete="new-password" {...form.register("password")} /></Field><Field label="Confirm password" error={form.formState.errors.confirmPassword?.message}><Input type="password" autoComplete="new-password" {...form.register("confirmPassword")} /></Field><Button type="submit" className="w-full" isLoading={form.formState.isSubmitting}>Save new password</Button></form>;
 }
 
 function VerifyEmailInlineForm({ email }: { email: string }) {
@@ -208,9 +202,9 @@ function VerifyEmailInlineForm({ email }: { email: string }) {
   return (
     <div className="grid gap-4">
       {devToken ? <p className="rounded-lg bg-muted p-3 text-sm text-muted-foreground">Dev verification code: <span className="font-medium text-foreground">{devToken}</span></p> : null}
-      <Field label="Verification Code"><Input inputMode="numeric" maxLength={6} value={code} onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))} /></Field>
-      <Button type="button" onClick={verify} isLoading={loading} className="w-full">Verify Email</Button>
-      <Button type="button" variant="secondary" onClick={resend} isLoading={loading} className="w-full">Resend Code</Button>
+      <Field label="Verification code"><Input inputMode="numeric" maxLength={6} value={code} onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))} /></Field>
+      <Button type="button" onClick={verify} isLoading={loading} className="w-full">Verify email</Button>
+      <Button type="button" variant="secondary" onClick={resend} isLoading={loading} className="w-full">Resend code</Button>
     </div>
   );
 }

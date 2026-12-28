@@ -29,10 +29,10 @@ export const analyticsService = {
     const churn = pickArray(data, ["churn", "churnAnalytics"]).map(toMetricPoint);
 
     return {
-      totalUsers: metric(summary, "Total Users", ["totalUsers", "usersTotal", "users"]),
-      freeUsers: metric(summary, "Free Users", ["freeUsers", "free"]),
-      paidUsers: metric(summary, "Paid Users", ["paidUsers", "paid"]),
-      monthlyRevenue: metric(summary, "Monthly Revenue", ["monthlyRevenue", "revenue", "currentMonthRevenue"], ["revenueGrowth", "monthlyRevenueChange"]),
+      totalUsers: metric(summary, "Total users", ["totalUsers", "usersTotal", "users"]),
+      freeUsers: metric(summary, "Free users", ["freeUsers", "free"]),
+      paidUsers: metric(summary, "Paid users", ["paidUsers", "paid"]),
+      monthlyRevenue: metric(summary, "Monthly revenue", ["monthlyRevenue", "revenue", "currentMonthRevenue"], ["revenueGrowth", "monthlyRevenueChange"]),
       churnRate: numberValue(summary, ["churnRate"]),
       cancelledPaidSubscriptions: numberValue(summary, ["cancelledPaidSubscriptions", "cancelledSubscriptions"]),
       retainedUsers: numberValue(summary, ["retainedUsers"]),

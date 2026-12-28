@@ -1,143 +1,154 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { CheckCircle2, Crown, Sparkles, Zap } from "lucide-react";
+import { Check, Zap } from "lucide-react";
+import { useState } from "react";
+import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { PageHeader } from "@/components/shared/page-header";
-import { PlanBadge } from "@/components/shared/status-badge";
+import { ErrorState, PageSkeleton } from "@/components/shared/states";
+import { StatusBadge } from "@/components/shared/status-badge";
 import { UsageCard } from "@/components/shared/usage-progress";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
 import { useCancelSubscription, useCreateCheckout, useSubscription } from "@/src/hooks/customer/useSubscription";
 import { formatDate } from "@/src/lib/customer/formatters";
 import { isActivePaidSubscription } from "@/src/lib/customer/plans";
+
+const statusLabels: Record<string, { label: string; tone: "success" | "warning" | "error" | "neutral" }> = {
+  ACTIVE: { label: "Active", tone: "success" },
+  CANCELLED: { label: "Cancelled", tone: "neutral" },
+  PAYMENT_FAILED: { label: "Payment failed", tone: "error" },
+  GRACE_PERIOD: { label: "Grace period", tone: "warning" },
+};
 
 export default function SubscriptionPage() {
   const subscription = useSubscription();
   const checkout = useCreateCheckout();
   const cancel = useCancelSubscription();
-  if (subscription.isLoading) return <Card>Loading subscription...</Card>;
-  if (subscription.isError || !subscription.data) return <Card>Unable to load subscription from the gateway.</Card>;
+  const [confirmCancel, setConfirmCancel] = useState(false);
+  if (subscription.isLoading) return <PageSkeleton />;
+  if (subscription.isError || !subscription.data) return <ErrorState title="Couldn't load your subscription" onRetry={() => subscription.refetch()} />;
   const current = subscription.data.subscription;
   const isPaid = isActivePaidSubscription(current);
-  const statusText = [
-    `Status: ${current.status}`,
-    current.renewalDate ? `Renewal: ${formatDate(current.renewalDate)}` : null,
-    current.downgradeScheduled ? "Downgrade scheduled" : null,
-  ].filter(Boolean).join(" - ");
+  const status = statusLabels[current.status] ?? { label: current.status, tone: "neutral" as const };
+
   const plans = [
     {
+      key: "free",
       name: "Free",
       price: "$0",
       period: "forever",
-      description: "Start with the essentials for testing your invoice workflow.",
-      icon: Sparkles,
+      description: "The essentials for trying out your invoicing workflow.",
       active: !isPaid,
-      tone: "neutral",
       features: [
-        `${current.freeInvoiceLimit} lifetime invoices`,
-        `${current.freeAiLimit} lifetime AI generations`,
+        `${current.freeInvoiceLimit} invoices, lifetime`,
+        `${current.freeAiLimit} AI drafts, lifetime`,
         "10 expenses per month",
         "Invoice and quotation builder",
         "Basic financial overview",
       ],
     },
     {
-      name: "Pro",
+      key: "paid",
+      name: "Paid",
       price: "$15",
       period: "per month",
-      description: "Unlock the full workspace for regular billing and finance tracking.",
-      icon: Crown,
+      description: "Everything you need to bill clients and track your finances.",
       active: isPaid,
-      tone: "primary",
       features: [
-        "Unlimited invoices",
-        "Unlimited AI generations",
-        "Payment links",
+        "Unlimited invoices and AI drafts",
+        "Payment links on invoices",
         "Unlimited expenses",
-        "Income dashboard",
-        "Professional income graphs",
-        "Financial reports with charts",
+        "Income charts and financial reports",
+        "Team members with granular access",
       ],
     },
-  ] as const;
+  ];
 
   return (
     <div className="grid gap-6">
-      <PageHeader title="Subscription" description="Choose the plan that fits your billing workflow and track usage against your current limits." />
-      <motion.section
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.35, ease: "easeOut" }}
-        className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_420px]"
-      >
-        <div className="grid gap-4 lg:grid-cols-2">
-          {plans.map((plan, index) => {
-            const Icon = plan.icon;
-            return (
-              <motion.div
-                key={plan.name}
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.35, delay: index * 0.08, ease: "easeOut" }}
-                whileHover={{ y: -4 }}
-                className="min-w-0"
-              >
-                <Card className={`relative flex h-full flex-col overflow-hidden p-0 ${plan.active ? "border-primary/45 shadow-md shadow-primary/10" : ""}`}>
-                  {plan.active ? <div className="absolute inset-x-0 top-0 h-1 bg-primary" /> : null}
-                  <div className="grid gap-5 p-5 sm:p-6">
-                    <div className="flex items-start justify-between gap-4">
-                      <div className="flex items-center gap-3">
-                        <div className={`grid h-11 w-11 place-items-center rounded-lg ${plan.tone === "primary" ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"}`}>
-                          <Icon className="h-5 w-5" />
-                        </div>
-                        <div>
-                          <h2 className="text-xl font-semibold">{plan.name}</h2>
-                          <p className="text-sm text-muted-foreground">{plan.active ? "Current plan" : "Available plan"}</p>
-                        </div>
-                      </div>
-                      {plan.active ? <PlanBadge plan={current.planType} /> : null}
-                    </div>
-                    <div>
-                      <div className="flex items-end gap-2">
-                        <span className="text-4xl font-semibold tracking-tight">{plan.price}</span>
-                        <span className="pb-1 text-sm text-muted-foreground">{plan.period}</span>
-                      </div>
-                      <p className="mt-3 min-h-12 text-sm leading-6 text-muted-foreground">{plan.description}</p>
-                    </div>
-                    <div className="grid gap-3">
-                      {plan.features.map((feature) => (
-                        <div key={feature} className="flex items-start gap-2 text-sm">
-                          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success" />
-                          <span>{feature}</span>
-                        </div>
-                      ))}
-                    </div>
+      <PageHeader title="Subscription" description="Your plan, billing status and usage." />
+
+      <Card className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center gap-4">
+          <div className={cn("grid size-11 place-items-center rounded-xl", isPaid ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground")}>
+            <Zap className="size-5" />
+          </div>
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="text-[15px] font-semibold">{isPaid ? "Paid plan" : "Free plan"}</p>
+              <StatusBadge value={status.label} tone={status.tone} />
+            </div>
+            <p className="mt-0.5 text-sm text-muted-foreground">
+              {current.downgradeScheduled && current.renewalDate
+                ? `Moves to Free on ${formatDate(current.renewalDate)}.`
+                : current.renewalDate && isPaid
+                  ? `Renews on ${formatDate(current.renewalDate)} for $15.`
+                  : "Upgrade any time. No setup fees."}
+            </p>
+          </div>
+        </div>
+        {isPaid && !current.downgradeScheduled ? (
+          <Button variant="secondary" onClick={() => setConfirmCancel(true)}>Cancel subscription</Button>
+        ) : !isPaid ? (
+          <Button onClick={() => checkout.mutate()} isLoading={checkout.isPending}><Zap />Upgrade to Paid</Button>
+        ) : null}
+      </Card>
+
+      <section className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
+        <div className="grid gap-4 md:grid-cols-2">
+          {plans.map((plan) => (
+            <div
+              key={plan.key}
+              className={cn(
+                "relative flex flex-col rounded-xl border bg-card",
+                plan.key === "paid" ? "border-primary/40 ring-1 ring-primary/20" : "border-border",
+              )}
+            >
+              <div className="grid gap-5 p-6">
+                <div className="flex items-center justify-between gap-3">
+                  <h2 className="text-lg font-semibold">{plan.name}</h2>
+                  {plan.active ? <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary">Current plan</span> : null}
+                </div>
+                <div>
+                  <div className="flex items-baseline gap-1.5">
+                    <span className="tabular text-4xl font-semibold tracking-tight">{plan.price}</span>
+                    <span className="text-sm text-muted-foreground">{plan.period}</span>
                   </div>
-                  <div className="mt-auto border-t border-border bg-muted/25 p-5 sm:p-6">
-                    {plan.name === "Pro" && !isPaid ? (
-                      <Button onClick={() => checkout.mutate()} isLoading={checkout.isPending} className="w-full"><Zap className="h-4 w-4" />Upgrade to Paid</Button>
-                    ) : null}
-                    {plan.name === "Pro" && isPaid ? (
-                      <Button variant="danger" onClick={() => cancel.mutate()} isLoading={cancel.isPending} className="w-full">Cancel Subscription</Button>
-                    ) : null}
-                    {plan.name === "Free" ? (
-                      <Button variant="secondary" disabled className="w-full">{plan.active ? "Active Plan" : "Included by default"}</Button>
-                    ) : null}
-                  </div>
-                </Card>
-              </motion.div>
-            );
-          })}
+                  <p className="mt-2 text-sm leading-6 text-muted-foreground">{plan.description}</p>
+                </div>
+                <ul className="grid gap-2.5">
+                  {plan.features.map((feature) => (
+                    <li key={feature} className="flex items-start gap-2.5 text-sm">
+                      <Check className={cn("mt-0.5 size-4 shrink-0", plan.key === "paid" ? "text-primary" : "text-muted-foreground")} />
+                      <span>{feature}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className="mt-auto p-6 pt-0">
+                {plan.key === "paid" && !isPaid ? (
+                  <Button onClick={() => checkout.mutate()} isLoading={checkout.isPending} className="w-full">Upgrade to Paid</Button>
+                ) : (
+                  <Button variant="secondary" disabled className="w-full">{plan.active ? "Your current plan" : "Included"}</Button>
+                )}
+              </div>
+            </div>
+          ))}
         </div>
         <UsageCard usage={subscription.data.usage} paid={isPaid} />
-      </motion.section>
-      <Card className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <p className="text-sm font-medium">Billing Status</p>
-          <p className="mt-1 text-sm text-muted-foreground">{statusText}</p>
-        </div>
-        <PlanBadge plan={current.planType} />
-      </Card>
+      </section>
+
+      <ConfirmDialog
+        open={confirmCancel}
+        title="Cancel your subscription?"
+        description={current.renewalDate ? `You'll keep Paid features until ${formatDate(current.renewalDate)}, then move to the Free plan and its limits.` : "You'll move to the Free plan and its limits."}
+        confirmLabel="Cancel subscription"
+        destructive
+        loading={cancel.isPending}
+        onCancel={() => setConfirmCancel(false)}
+        onConfirm={() => cancel.mutate(undefined, { onSettled: () => setConfirmCancel(false) })}
+      />
     </div>
   );
 }

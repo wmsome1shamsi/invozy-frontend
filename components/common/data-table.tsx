@@ -33,26 +33,26 @@ export function DataTable<T extends object>({ data, columns, searchKeys, loading
   if (error) return <ErrorState />;
 
   return (
-    <div className="rounded-lg border border-border bg-card shadow-sm">
+    <div className="overflow-hidden rounded-xl border border-border bg-card">
       {(showSearch || actions) ? <div className="flex flex-col gap-3 border-b border-border p-3 sm:flex-row sm:items-center sm:justify-between">
         {showSearch ? <label className="relative block w-full sm:max-w-sm">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input className="pl-9" value={query} onChange={(event) => { setQuery(event.target.value); setPage(1); }} placeholder="Search records" aria-label="Search records" />
+            <Input className="pl-9" value={query} onChange={(event) => { setQuery(event.target.value); setPage(1); }} placeholder="Search" aria-label="Search" />
           </label> : <div />}
         {actions ? <div className="grid gap-2 sm:flex sm:flex-wrap">{actions}</div> : null}
       </div> : null}
       {paginated.length === 0 ? (
-        <div className="p-4"><EmptyState title={emptyTitle} description="Try changing your filters or search query." /></div>
+        <div className="p-4"><EmptyState title={emptyTitle} description="Try a different search or filter." /></div>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[760px] border-collapse text-left text-sm">
-            <thead className="bg-muted/60 text-xs uppercase text-muted-foreground">
+            <thead className="border-b border-border bg-muted/40 text-xs text-muted-foreground">
               <tr>
                 {columns.map((column) => (
-                  <th key={String(column.key)} className="px-4 py-3 font-semibold">
+                  <th key={String(column.key)} className="h-10 px-4 font-medium">
                     {column.sortable ? (
-                      <button className="inline-flex items-center gap-2" onClick={() => setSortKey(String(column.key))}>
-                        {column.header}<ArrowDownUp className="h-3.5 w-3.5" />
+                      <button type="button" className="inline-flex items-center gap-1.5 hover:text-foreground" onClick={() => setSortKey(String(column.key))}>
+                        {column.header}<ArrowDownUp className="size-3" />
                       </button>
                     ) : column.header}
                   </th>
@@ -61,8 +61,8 @@ export function DataTable<T extends object>({ data, columns, searchKeys, loading
             </thead>
             <tbody>
               {paginated.map((row, index) => (
-                <tr key={String(readValue(row, "id") ?? index)} className="border-t border-border transition duration-200 hover:bg-muted/50">
-                  {columns.map((column) => <td key={String(column.key)} className="px-4 py-3 align-middle text-foreground">{column.render ? column.render(row) : String(readValue(row, column.key) ?? "")}</td>)}
+                <tr key={String(readValue(row, "id") ?? index)} className="row-accent border-t border-border first:border-t-0 hover:bg-muted/40">
+                  {columns.map((column) => <td key={String(column.key)} className="h-12 px-4 align-middle text-foreground">{column.render ? column.render(row) : String(readValue(row, column.key) ?? "")}</td>)}
                 </tr>
               ))}
             </tbody>
@@ -72,8 +72,8 @@ export function DataTable<T extends object>({ data, columns, searchKeys, loading
       {clientPagination ? <div className="flex items-center justify-between border-t border-border p-3 text-sm text-muted-foreground">
         <span>Page {page} of {pages}</span>
         <div className="flex gap-2">
-          <Button variant="secondary" disabled={page === 1} onClick={() => setPage((current) => Math.max(1, current - 1))}>Previous</Button>
-          <Button variant="secondary" disabled={page === pages} onClick={() => setPage((current) => Math.min(pages, current + 1))}>Next</Button>
+          <Button className="h-8 px-3" variant="secondary" disabled={page === 1} onClick={() => setPage((current) => Math.max(1, current - 1))}>Previous</Button>
+          <Button className="h-8 px-3" variant="secondary" disabled={page === pages} onClick={() => setPage((current) => Math.min(pages, current + 1))}>Next</Button>
         </div>
       </div> : null}
     </div>
